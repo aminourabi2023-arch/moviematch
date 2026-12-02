@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+www/
+dist/
+build/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Firebase credentials
+service-account*.json
+firebase-debug.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
