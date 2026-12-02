@@ -1,0 +1,170 @@
+
+<ion-content [fullscreen]="true">
+  <main class="discover-page">
+
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon">M</div>
+        <div class="brand-name">
+          <span>Movie</span><strong>Match</strong>
+        </div>
+      </div>
+      <div class="profile-avatar">MA</div>
+    </header>
+
+    <section class="welcome-section">
+      <p class="eyebrow">YOUR CINEMA EXPERIENCE</p>
+      <h1>Discover your next <span>favorite.</span></h1>
+      <p class="welcome-description">
+        Find movies you'll love. Match with people who love them too.
+      </p>
+    </section>
+
+    <section class="search-section">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+          type="search"
+          placeholder="Search movies..."
+          aria-label="Search movies"
+          (input)="onSearch($event)"
+        />
+        <span class="search-shortcut">⌘ K</span>
+      </div>
+    </section>
+
+    <section class="featured-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">EDITOR'S PICK</p>
+          <h2>Featured Movie</h2>
+        </div>
+        <span class="featured-label">TRENDING</span>
+      </div>
+
+      <article class="featured-card">
+        <img
+          class="featured-backdrop"
+          [src]="featuredMovie.backdrop"
+          [alt]="featuredMovie.title"
+        />
+        <div class="featured-overlay"></div>
+
+        <div class="featured-content">
+          <div class="featured-rating">
+            <span>★</span>
+            {{ featuredMovie.rating }}
+            <span class="rating-label">TMDB</span>
+          </div>
+
+          <h3>{{ featuredMovie.title }}</h3>
+          <p class="featured-meta">
+            {{ featuredMovie.year }} · {{ featuredMovie.genre }}
+          </p>
+          <p class="featured-description">
+            {{ featuredMovie.description }}
+          </p>
+
+          <div class="featured-actions">
+            <button class="primary-button" type="button">
+              <span>▶</span> Explore Movie
+            </button>
+            <button
+              class="secondary-button"
+              type="button"
+              aria-label="Add to favorites"
+            >
+              ♡
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="movies-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">WHAT PEOPLE LOVE</p>
+          <h2>Trending Movies</h2>
+        </div>
+        <span class="movie-count">
+          {{ filteredMovies.length }} MOVIES
+        </span>
+      </div>
+
+      <div class="categories">
+        @for (category of categories; track category) {
+          <button
+            type="button"
+            class="category-chip"
+            [class.active]="activeCategory === category"
+            (click)="selectCategory(category)"
+          >
+            {{ category }}
+          </button>
+        }
+      </div>
+
+      <div class="movie-grid">
+        @for (movie of filteredMovies; track movie.title) {
+          <article class="movie-card">
+            <div class="poster-container">
+              <img
+                [src]="movie.poster"
+                [alt]="movie.title"
+                loading="lazy"
+              />
+
+              <div class="poster-rating">
+                <span>★</span> {{ movie.rating }}
+              </div>
+
+              <button
+                class="favorite-button"
+                type="button"
+                [attr.aria-label]="'Add ' + movie.title + ' to favorites'"
+              >
+                ♡
+              </button>
+            </div>
+
+            <div class="movie-info">
+              <h3>{{ movie.title }}</h3>
+              <div class="movie-meta">
+                <span>{{ movie.year }}</span>
+                <span class="meta-dot">·</span>
+                <span>{{ movie.genre }}</span>
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty-state">
+            <span>🎬</span>
+            <h3>No movies found</h3>
+            <p>Try another title or category.</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <nav class="bottom-navigation">
+      <div class="nav-item active">
+        <span>⌂</span>
+        <small>Home</small>
+      </div>
+      <div class="nav-item">
+        <span>⌕</span>
+        <small>Search</small>
+      </div>
+      <div class="nav-item">
+        <span>♡</span>
+        <small>Favorites</small>
+      </div>
+      <div class="nav-item">
+        <span>◎</span>
+        <small>Profile</small>
+      </div>
+    </nav>
+
+  </main>
+</ion-content>
