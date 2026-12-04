@@ -1,0 +1,153 @@
+
+<ion-content [fullscreen]="true">
+  <main class="register-page">
+    <header class="top-header">
+      <a routerLink="/home" class="brand">
+        <div class="brand-icon">M</div>
+        <div class="brand-name">
+          <span>Movie</span><strong>Match</strong>
+        </div>
+      </a>
+    </header>
+
+    <section class="register-container">
+      <div class="welcome-heading">
+        <p class="eyebrow">YOUR CINEMA EXPERIENCE</p>
+        <h1>Join <span>MovieMatch.</span></h1>
+        <p>Create your account and discover movies you'll love.</p>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+        <div class="photo-section">
+          <label for="profile-photo" class="photo-upload">
+            @if (photoPreview) {
+              <img [src]="photoPreview" alt="Profile photo preview" />
+            } @else {
+              <span class="camera-icon">＋</span>
+              <strong>Add profile photo</strong>
+              <small>Choose a photo from your device</small>
+            }
+          </label>
+
+          <input
+            id="profile-photo"
+            type="file"
+            accept="image/*"
+            (change)="onPhotoSelected($event)"
+          />
+
+          @if (attempted && !selectedPhoto) {
+            <small class="error-message">Profile photo is required.</small>
+          }
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="firstName">First name</label>
+            <input
+              id="firstName"
+              type="text"
+              formControlName="firstName"
+              placeholder="Your first name"
+              autocomplete="given-name"
+            />
+
+            @if (
+              registerForm.controls.firstName.touched &&
+              registerForm.controls.firstName.invalid
+            ) {
+              <small class="error-message">First name is required.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="lastName">Last name</label>
+            <input
+              id="lastName"
+              type="text"
+              formControlName="lastName"
+              placeholder="Your last name"
+              autocomplete="family-name"
+            />
+
+            @if (
+              registerForm.controls.lastName.touched &&
+              registerForm.controls.lastName.invalid
+            ) {
+              <small class="error-message">Last name is required.</small>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="age">Age</label>
+          <input
+            id="age"
+            type="number"
+            formControlName="age"
+            placeholder="Your age"
+            min="1"
+          />
+
+          @if (
+            registerForm.controls.age.touched &&
+            registerForm.controls.age.invalid
+          ) {
+            <small class="error-message">Please enter a valid age.</small>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="name@example.com"
+            autocomplete="email"
+          />
+
+          @if (
+            registerForm.controls.email.touched &&
+            registerForm.controls.email.invalid
+          ) {
+            <small class="error-message">Please enter a valid email.</small>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Create a password"
+            autocomplete="new-password"
+          />
+
+          @if (
+            registerForm.controls.password.touched &&
+            registerForm.controls.password.invalid
+          ) {
+            <small class="error-message">Password is required.</small>
+          }
+        </div>
+
+        <button type="submit" class="submit-button">
+          Create Account
+          <span>→</span>
+        </button>
+
+        <p class="login-link">
+          Already have an account?
+          <a routerLink="/login">Sign in</a>
+        </p>
+      </form>
+    </section>
+
+    <footer class="register-footer">
+      <p>MovieMatch · Discover movies. Find your match.</p>
+    </footer>
+  </main>
+</ion-content>
