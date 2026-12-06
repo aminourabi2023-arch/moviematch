@@ -16,6 +16,13 @@ export const routes: Routes = [
       import('./auth/register/register.page').then((m) => m.RegisterPage),
   },
   {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./auth/forgot-password/forgot-password.page').then(
+        (m) => m.ForgotPasswordPage,
+      ),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
