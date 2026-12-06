@@ -18,6 +18,11 @@
       </div>
 
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+       @if (errorMessage) {
+  <div class="error-message" role="alert">
+    {{ errorMessage }}
+  </div>
+}
 
         <div class="photo-section">
           <label for="profile-photo" class="photo-upload">
@@ -134,10 +139,16 @@
           }
         </div>
 
-        <button type="submit" class="submit-button">
-          Create Account
-          <span>→</span>
-        </button>
+        <button
+  type="submit"
+  class="submit-button"
+  [disabled]="isSubmitting"
+>
+  {{ isSubmitting ? 'Creating account...' : 'Create Account' }}
+  @if (!isSubmitting) {
+    <span>→</span>
+  }
+</button>
 
         <p class="login-link">
           Already have an account?
