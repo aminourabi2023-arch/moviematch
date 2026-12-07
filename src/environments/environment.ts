@@ -1,4 +1,3 @@
-
 export const environment = {
   production: false,
 
@@ -14,5 +13,11 @@ export const environment = {
   cloudinary: {
     cloudName: 'm1bequqd',
     uploadPreset: 'moviematch_profiles',
+  },
+
+  tmdb: {
+    baseUrl: 'https://api.themoviedb.org/3',
+    imageBaseUrl: 'https://image.tmdb.org/t/p',
+    accessToken: '',
   },
 };

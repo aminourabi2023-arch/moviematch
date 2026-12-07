@@ -3,24 +3,25 @@
   <main class="discover-page">
 
     <header class="top-header">
-      <div class="brand">
+      <a class="brand" routerLink="/home">
         <div class="brand-icon">M</div>
         <div class="brand-name">
           <span>Movie</span><strong>Match</strong>
         </div>
-      </div>
-      <div class="header-actions">
-  <div class="profile-avatar">MA</div>
+      </a>
 
-  <button
-    type="button"
-    class="logout-button"
-    (click)="onLogout()"
-    [disabled]="isLoggingOut"
-  >
-    {{ isLoggingOut ? 'Signing out...' : 'Logout' }}
-  </button>
-</div>
+      <div class="header-actions">
+        <div class="profile-avatar">MA</div>
+
+        <button
+          type="button"
+          class="logout-button"
+          (click)="onLogout()"
+          [disabled]="isLoggingOut"
+        >
+          {{ isLoggingOut ? 'Signing out...' : 'Logout' }}
+        </button>
+      </div>
     </header>
 
     <section class="welcome-section">
@@ -31,15 +32,18 @@
       </p>
     </section>
 
-    <section class="search-section">
+    <section class="search-section" id="search">
       <div class="search-box">
         <span class="search-icon">⌕</span>
+
         <input
           type="search"
           placeholder="Search movies..."
           aria-label="Search movies"
+          [value]="searchTerm"
           (input)="onSearch($event)"
         />
+
         <span class="search-shortcut">⌘ K</span>
       </div>
     </section>
@@ -50,54 +54,81 @@
           <p class="eyebrow">EDITOR'S PICK</p>
           <h2>Featured Movie</h2>
         </div>
+
         <span class="featured-label">TRENDING</span>
       </div>
 
       <article class="featured-card">
-        <img
-          class="featured-backdrop"
-          [src]="featuredMovie.backdrop"
-          [alt]="featuredMovie.title"
-        />
+        @if (featuredMovie.backdrop) {
+          <img
+            class="featured-backdrop"
+            [src]="featuredMovie.backdrop"
+            [alt]="featuredMovie.title"
+          />
+        }
+
         <div class="featured-overlay"></div>
 
         <div class="featured-content">
           <div class="featured-rating">
             <span>★</span>
-            {{ featuredMovie.rating }}
+            {{ featuredMovie.rating | number:'1.1-1' }}
             <span class="rating-label">TMDB</span>
           </div>
 
           <h3>{{ featuredMovie.title }}</h3>
+
           <p class="featured-meta">
-            {{ featuredMovie.year }} · {{ featuredMovie.genre }}
+            {{ featuredMovie.year || 'Release date unavailable' }}
+            · {{ featuredMovie.genre }}
           </p>
+
           <p class="featured-description">
-            {{ featuredMovie.description }}
+            {{ featuredMovie.description || 'No description available.' }}
           </p>
 
           <div class="featured-actions">
             <button class="primary-button" type="button">
               <span>▶</span> Explore Movie
             </button>
+
             <button
               class="secondary-button"
               type="button"
-              aria-label="Add to favorites"
+              (click)="toggleFavorite(featuredMovie)"
+              [disabled]="
+                featuredMovie.id <= 0 ||
+                isFavoritePending(featuredMovie.id)
+              "
+              [attr.aria-pressed]="isFavorite(featuredMovie.id)"
+              [attr.aria-label]="
+                isFavorite(featuredMovie.id)
+                  ? 'Remove from favorites'
+                  : 'Add to favorites'
+              "
             >
-              ♡
+              {{ isFavorite(featuredMovie.id) ? '♥' : '♡' }}
             </button>
           </div>
         </div>
       </article>
     </section>
 
+    @if (favoriteMessage) {
+      <p class="favorite-feedback" role="status" aria-live="polite">
+        {{ favoriteMessage }}
+      </p>
+    }
+
     <section class="movies-section">
       <div class="section-heading">
         <div>
           <p class="eyebrow">WHAT PEOPLE LOVE</p>
-          <h2>Trending Movies</h2>
+          <h2>
+            {{ searchTerm ? 'Search Results' : 'Trending Movies' }}
+          </h2>
         </div>
+
         <span class="movie-count">
           {{ filteredMovies.length }} MOVIES
         </span>
@@ -116,65 +147,122 @@
         }
       </div>
 
-      <div class="movie-grid">
-        @for (movie of filteredMovies; track movie.title) {
-          <article class="movie-card">
-            <div class="poster-container">
-              <img
-                [src]="movie.poster"
-                [alt]="movie.title"
-                loading="lazy"
-              />
+      @if (isLoading) {
+        <div class="empty-state">
+          <span>🎬</span>
+          <h3>Loading movies...</h3>
+          <p>Please wait while we explore the cinema.</p>
+        </div>
+      } @else if (errorMessage) {
+        <div class="empty-state">
+          <span>⚠️</span>
+          <h3>Something went wrong</h3>
+          <p>{{ errorMessage }}</p>
+          <button
+            type="button"
+            class="primary-button"
+            (click)="loadMoviesAgain()"
+          >
+            Try Again
+          </button>
+        </div>
+      } @else {
+        <div class="movie-grid">
+          @for (movie of filteredMovies; track movie.id) {
+            <article class="movie-card">
+              <div class="poster-container">
+                @if (movie.poster) {
+                  <img
+                    [src]="movie.poster"
+                    [alt]="movie.title"
+                    loading="lazy"
+                  />
+                } @else {
+                  <div class="empty-state">
+                    <span>🎬</span>
+                  </div>
+                }
 
-              <div class="poster-rating">
-                <span>★</span> {{ movie.rating }}
+                <div class="poster-rating">
+                  <span>★</span>
+                  {{ movie.rating | number:'1.1-1' }}
+                </div>
+
+                <button
+                  class="favorite-button"
+                  type="button"
+                  (click)="toggleFavorite(movie)"
+                  [disabled]="isFavoritePending(movie.id)"
+                  [class.is-favorite]="isFavorite(movie.id)"
+                  [attr.aria-pressed]="isFavorite(movie.id)"
+                  [attr.aria-label]="
+                    isFavorite(movie.id)
+                      ? 'Remove ' + movie.title + ' from favorites'
+                      : 'Add ' + movie.title + ' to favorites'
+                  "
+                >
+                  {{ isFavorite(movie.id) ? '♥' : '♡' }}
+                </button>
               </div>
 
-              <button
-                class="favorite-button"
-                type="button"
-                [attr.aria-label]="'Add ' + movie.title + ' to favorites'"
-              >
-                ♡
-              </button>
-            </div>
+              <div class="movie-info">
+                <h3>{{ movie.title }}</h3>
 
-            <div class="movie-info">
-              <h3>{{ movie.title }}</h3>
-              <div class="movie-meta">
-                <span>{{ movie.year }}</span>
-                <span class="meta-dot">·</span>
-                <span>{{ movie.genre }}</span>
+                <div class="movie-meta">
+                  <span>{{ movie.year || 'N/A' }}</span>
+                  <span class="meta-dot">·</span>
+                  <span>{{ movie.genre }}</span>
+                </div>
               </div>
+            </article>
+          } @empty {
+            <div class="empty-state">
+              <span>🎬</span>
+              <h3>No movies found</h3>
+              <p>Try another title or category.</p>
             </div>
-          </article>
-        } @empty {
-          <div class="empty-state">
-            <span>🎬</span>
-            <h3>No movies found</h3>
-            <p>Try another title or category.</p>
-          </div>
-        }
-      </div>
+          }
+        </div>
+      }
     </section>
 
     <nav class="bottom-navigation">
-      <div class="nav-item active">
+      <a
+        class="nav-item active"
+        routerLink="/home"
+        aria-label="Home"
+      >
         <span>⌂</span>
         <small>Home</small>
-      </div>
-      <div class="nav-item">
+      </a>
+
+      <a
+        class="nav-item"
+        href="#search"
+        (click)="focusSearch($event)"
+        aria-label="Search"
+      >
         <span>⌕</span>
         <small>Search</small>
-      </div>
-      <div class="nav-item">
+      </a>
+
+      <a
+        class="nav-item"
+        routerLink="/favorites"
+        aria-label="Favorites"
+      >
         <span>♡</span>
         <small>Favorites</small>
-      </div>
-      <div class="nav-item">
-        <span>◎</span>
-        <small>Profile</small>
-      </div>
+      </a>
+
+      <a
+  class="nav-item"
+  routerLink="/profile"
+  aria-label="Profile"
+>
+  <span>◎</span>
+  <small>Profile</small>
+</a>
     </nav>
 
   </main>

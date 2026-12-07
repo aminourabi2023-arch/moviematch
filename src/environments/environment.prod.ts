@@ -15,4 +15,10 @@ export const environment = {
     cloudName: 'm1bequqd',
     uploadPreset: 'moviematch_profiles',
   },
+
+  tmdb: {
+    baseUrl: 'https://api.themoviedb.org/3',
+    imageBaseUrl: 'https://image.tmdb.org/t/p',
+    accessToken: '',
+  },
 };

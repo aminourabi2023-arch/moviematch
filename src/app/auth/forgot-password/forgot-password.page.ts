@@ -1,5 +1,5 @@
 
-import { Component, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, inject } from '@angular/core';
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -19,6 +19,7 @@ import { AuthService } from '../../core/auth/auth.service';
 export class ForgotPasswordPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   resetForm = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -33,6 +34,7 @@ export class ForgotPasswordPage {
     this.attempted = true;
     this.submitted = false;
     this.errorMessage = '';
+
     this.resetForm.markAllAsTouched();
 
     if (this.resetForm.invalid || this.isSubmitting) {
@@ -40,6 +42,7 @@ export class ForgotPasswordPage {
     }
 
     this.isSubmitting = true;
+    this.cdr.detectChanges();
 
     try {
       await this.authService.sendPasswordReset(
@@ -73,6 +76,7 @@ export class ForgotPasswordPage {
       }
     } finally {
       this.isSubmitting = false;
+      this.cdr.detectChanges();
     }
   }
 }

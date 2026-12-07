@@ -1,0 +1,161 @@
+
+<ion-content [fullscreen]="true">
+  <main class="profile-page">
+
+    <header class="top-header">
+      <a class="brand" routerLink="/home">
+        <div class="brand-icon">M</div>
+
+        <div class="brand-name">
+          <span>Movie</span><strong>Match</strong>
+        </div>
+      </a>
+
+      <span class="profile-label">MY ACCOUNT</span>
+    </header>
+
+    <section class="welcome-section">
+      <p class="eyebrow">YOUR PERSONAL SPACE</p>
+      <h1>My <span>Profile.</span></h1>
+      <p class="welcome-description">
+        Manage your personal information and enjoy your cinema experience.
+      </p>
+    </section>
+
+    @if (isLoading) {
+      <section class="profile-state">
+        <span class="state-icon">◌</span>
+        <h2>Loading your profile...</h2>
+        <p>Please wait a moment.</p>
+      </section>
+    } @else if (errorMessage) {
+      <section class="profile-state">
+        <span class="state-icon">⚠️</span>
+        <h2>Something went wrong</h2>
+        <p>{{ errorMessage }}</p>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="loadProfile()"
+        >
+          Try Again
+        </button>
+      </section>
+    } @else if (user) {
+      <section class="profile-card">
+
+        <div class="profile-cover">
+          <span class="cover-decoration">MOVIEMATCH</span>
+        </div>
+
+        <div class="profile-main">
+          <div class="profile-photo-container">
+            @if (user.photoUrl) {
+              <img
+                class="profile-photo"
+                [src]="user.photoUrl"
+                [alt]="user.firstName + ' ' + user.lastName"
+              />
+            } @else {
+              <div class="profile-photo-placeholder">
+                {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+              </div>
+            }
+          </div>
+
+          <div class="profile-identity">
+            <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+            <p>MovieMatch Member</p>
+          </div>
+
+          <div class="account-status">
+            <span class="status-dot"></span>
+            Active Account
+          </div>
+        </div>
+
+        <div class="profile-details">
+          <div class="section-heading">
+            <p class="eyebrow">PERSONAL INFORMATION</p>
+            <h3>Account Details</h3>
+          </div>
+
+          <div class="details-grid">
+
+            <div class="detail-item">
+              <span class="detail-icon">👤</span>
+              <div>
+                <small>First Name</small>
+                <p>{{ user.firstName }}</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="detail-icon">✦</span>
+              <div>
+                <small>Last Name</small>
+                <p>{{ user.lastName }}</p>
+              </div>
+            </div>
+
+            <div class="detail-item full-width">
+              <span class="detail-icon">✉</span>
+              <div>
+                <small>Email Address</small>
+                <p>{{ user.email }}</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="detail-icon">🎂</span>
+              <div>
+                <small>Age</small>
+                <p>{{ user.age }} years old</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="detail-icon">🔐</span>
+              <div>
+                <small>Account Status</small>
+                <p class="active-text">Active</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="profile-actions">
+          <button
+            type="button"
+            class="logout-button"
+            (click)="onLogout()"
+            [disabled]="isLoggingOut"
+          >
+            {{ isLoggingOut ? 'Signing out...' : 'Logout' }}
+          </button>
+        </div>
+
+      </section>
+    }
+
+    <nav class="bottom-navigation">
+      <a class="nav-item" routerLink="/home">
+        <span>⌂</span>
+        <small>Home</small>
+      </a>
+
+      <a class="nav-item" routerLink="/favorites">
+        <span>♡</span>
+        <small>Favorites</small>
+      </a>
+
+      <a class="nav-item active" routerLink="/profile">
+        <span>◎</span>
+        <small>Profile</small>
+      </a>
+    </nav>
+
+  </main>
+</ion-content>
