@@ -1,3 +1,4 @@
+
 import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
@@ -7,6 +8,8 @@ import {
 import { RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 
+import { AuthService } from '../../core/auth/auth.service';
+
 @Component({
   selector: 'app-forgot-password',
   templateUrl: './forgot-password.page.html',
@@ -15,6 +18,7 @@ import { IonContent } from '@ionic/angular';
 })
 export class ForgotPasswordPage {
   private readonly formBuilder = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
 
   resetForm = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -22,17 +26,53 @@ export class ForgotPasswordPage {
 
   attempted = false;
   submitted = false;
+  isSubmitting = false;
+  errorMessage = '';
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.attempted = true;
     this.submitted = false;
+    this.errorMessage = '';
     this.resetForm.markAllAsTouched();
 
-    if (this.resetForm.invalid) {
+    if (this.resetForm.invalid || this.isSubmitting) {
       return;
     }
 
-    // Firebase password reset will be implemented later.
-    this.submitted = true;
+    this.isSubmitting = true;
+
+    try {
+      await this.authService.sendPasswordReset(
+        this.resetForm.controls.email.value,
+      );
+
+      this.submitted = true;
+    } catch (error: unknown) {
+      console.error('Password reset error:', error);
+
+      const firebaseError = error as { code?: string };
+
+      switch (firebaseError.code) {
+        case 'auth/invalid-email':
+          this.errorMessage = 'Please enter a valid email address.';
+          break;
+
+        case 'auth/too-many-requests':
+          this.errorMessage =
+            'Too many attempts. Please try again later.';
+          break;
+
+        case 'auth/network-request-failed':
+          this.errorMessage =
+            'Network error. Please check your internet connection.';
+          break;
+
+        default:
+          this.errorMessage =
+            'Unable to send reset instructions. Please try again.';
+      }
+    } finally {
+      this.isSubmitting = false;
+    }
   }
 }

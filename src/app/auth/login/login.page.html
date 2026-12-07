@@ -87,9 +87,21 @@
           </a>
         </div>
 
-        <button type="submit" class="submit-button">
-          Sign In
-          <span>→</span>
+        @if (errorMessage) {
+          <p class="error-message login-error" role="alert">
+            {{ errorMessage }}
+          </p>
+        }
+
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="isSubmitting"
+        >
+          {{ isSubmitting ? 'Signing in...' : 'Sign In' }}
+          @if (!isSubmitting) {
+            <span>→</span>
+          }
         </button>
 
         <p class="register-link">

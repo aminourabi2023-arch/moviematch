@@ -9,7 +9,18 @@
           <span>Movie</span><strong>Match</strong>
         </div>
       </div>
-      <div class="profile-avatar">MA</div>
+      <div class="header-actions">
+  <div class="profile-avatar">MA</div>
+
+  <button
+    type="button"
+    class="logout-button"
+    (click)="onLogout()"
+    [disabled]="isLoggingOut"
+  >
+    {{ isLoggingOut ? 'Signing out...' : 'Logout' }}
+  </button>
+</div>
     </header>
 
     <section class="welcome-section">

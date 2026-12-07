@@ -2,13 +2,20 @@
 import { inject, Injectable } from '@angular/core';
 
 import {
+  browserLocalPersistence,
+  browserSessionPersistence,
   createUserWithEmailAndPassword,
   deleteUser,
+  sendPasswordResetEmail,
+  setPersistence,
+  signInWithEmailAndPassword,
+  signOut,
   type UserCredential,
 } from 'firebase/auth';
 
 import {
   doc,
+  getDoc,
   serverTimestamp,
   setDoc,
 } from 'firebase/firestore';
@@ -32,6 +39,15 @@ export interface RegisterData {
 export interface RegisteredUser {
   uid: string;
   photoUrl: string;
+}
+
+export interface LoggedInUser {
+  uid: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  photoUrl: string;
+  age: number;
 }
 
 @Injectable({
@@ -80,5 +96,96 @@ export class AuthService {
 
       throw error;
     }
+  }
+
+  async login(
+    email: string,
+    password: string,
+    rememberMe: boolean,
+  ): Promise<LoggedInUser> {
+    await setPersistence(
+      this.auth,
+      rememberMe
+        ? browserLocalPersistence
+        : browserSessionPersistence,
+    );
+
+    const credential = await signInWithEmailAndPassword(
+      this.auth,
+      email.trim(),
+      password,
+    );
+
+    try {
+      const userDocument = await getDoc(
+        doc(this.db, 'users', credential.user.uid),
+      );
+
+      if (!userDocument.exists()) {
+        throw new Error('PROFILE_NOT_FOUND');
+      }
+
+      const profile = userDocument.data();
+
+      if (profile['isActive'] !== true) {
+        throw new Error('ACCOUNT_DISABLED');
+      }
+
+      return {
+        uid: credential.user.uid,
+        firstName: profile['firstName'] as string,
+        lastName: profile['lastName'] as string,
+        email: credential.user.email ?? '',
+        photoUrl: profile['photoUrl'] as string,
+        age: profile['age'] as number,
+      };
+    } catch (error) {
+      await signOut(this.auth);
+      throw error;
+    }
+  }
+
+  async getCurrentActiveUser(): Promise<LoggedInUser | null> {
+    // Wait until Firebase restores the authentication session.
+    await this.auth.authStateReady();
+
+    const user = this.auth.currentUser;
+
+    if (!user) {
+      return null;
+    }
+
+    const userDocument = await getDoc(
+      doc(this.db, 'users', user.uid),
+    );
+
+    if (!userDocument.exists()) {
+      await signOut(this.auth);
+      return null;
+    }
+
+    const profile = userDocument.data();
+
+    if (profile['isActive'] !== true) {
+      await signOut(this.auth);
+      return null;
+    }
+
+    return {
+      uid: user.uid,
+      firstName: profile['firstName'] as string,
+      lastName: profile['lastName'] as string,
+      email: user.email ?? '',
+      photoUrl: profile['photoUrl'] as string,
+      age: profile['age'] as number,
+    };
+  }
+    async sendPasswordReset(email: string): Promise<void> {
+  await sendPasswordResetEmail(this.auth, email.trim());
+}
+
+
+  async logout(): Promise<void> {
+    await signOut(this.auth);
   }
 }

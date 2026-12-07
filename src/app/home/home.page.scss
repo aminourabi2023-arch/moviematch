@@ -470,3 +470,31 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logout-button {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #8a512c66;
+  border-radius: 10px;
+  background: #f2a35b18;
+  color: #f2a35b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover:not(:disabled) {
+    background: #f2a35b30;
+    border-color: #f2a35b;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

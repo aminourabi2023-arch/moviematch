@@ -1,5 +1,9 @@
-import { Component } from '@angular/core';
+
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
+
+import { AuthService } from '../core/auth/auth.service';
 
 interface Movie {
   title: string;
@@ -16,8 +20,12 @@ interface Movie {
   imports: [IonContent],
 })
 export class HomePage {
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+
   searchTerm = '';
   activeCategory = 'All';
+  isLoggingOut = false;
 
   categories = [
     'All',
@@ -35,8 +43,8 @@ export class HomePage {
     rating: '8.5',
     description:
       'Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family.',
-      backdrop:
-  'https://image.tmdb.org/t/p/w1280/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg',
+    backdrop:
+      'https://image.tmdb.org/t/p/w1280/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg',
   };
 
   movies: Movie[] = [
@@ -111,5 +119,24 @@ export class HomePage {
 
   selectCategory(category: string): void {
     this.activeCategory = category;
+  }
+
+  async onLogout(): Promise<void> {
+    if (this.isLoggingOut) {
+      return;
+    }
+
+    this.isLoggingOut = true;
+
+    try {
+      await this.authService.logout();
+
+      await this.router.navigateByUrl('/login', {
+        replaceUrl: true,
+      });
+    } catch (error) {
+      console.error('Logout error:', error);
+      this.isLoggingOut = false;
+    }
   }
 }
